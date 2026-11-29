@@ -5,7 +5,7 @@ WITH total_hourly_rides AS (
   total_rides AS (
     SELECT COUNT(*) AS ride_count
     FROM {{ ref('fct_rides') }}
-    WHERE started_at >= '2026-09-01')
+    WHERE started_at >= '{{ var("analysis_start") }}')
 
 SELECT total_hourly_rides.ride_count AS hourly_ride_count,
        total_rides.ride_count AS total_ride_count

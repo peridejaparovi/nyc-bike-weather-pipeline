@@ -15,4 +15,4 @@ SELECT we.weather_hour,
 FROM {{ ref('stg_weather') }} AS we
 LEFT JOIN rides_per_hour AS rh
     ON we.weather_hour = rh.ride_hour
-WHERE we.weather_hour >= '2026-09-01'
+WHERE we.weather_hour >= '{{ var("analysis_start") }}'
