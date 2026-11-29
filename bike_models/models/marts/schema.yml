@@ -7,7 +7,7 @@ models:
           - unique
           - not_null
   - name: fct_rides
-    description: One row per ride, with start and end station information.
+    description: One row per ride, with its stations, duration and the weather in the hour it started.
     columns:
       - name: start_station_id
         data_tests:
@@ -21,6 +21,10 @@ models:
               arguments:
                 to: ref('dim_stations')
                 field: station_id
+      - name: ride_id
+        data_tests:
+          - unique
+          - not_null
   - name: fct_hourly_ridership
     description: One row per hour in September 2026, with ride count and weather.
     columns:

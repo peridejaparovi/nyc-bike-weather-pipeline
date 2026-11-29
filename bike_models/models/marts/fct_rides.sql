@@ -1,3 +1,4 @@
+{{ config(materialized='incremental', unique_key='ride_id') }}
 SELECT rides.ride_id,
        rides.rideable_type,
        rides.rider_type,
@@ -13,3 +14,6 @@ SELECT rides.ride_id,
 FROM {{ ref('stg_rides') }} AS rides
 LEFT JOIN {{ ref('stg_weather') }} AS weather
  ON date_trunc('hour', rides.started_at) = weather.weather_hour
+ {% if is_incremental() %}
+WHERE rides.started_at >= (SELECT max(started_at) - INTERVAL 1 DAY FROM {{ this }})
+{% endif %}
