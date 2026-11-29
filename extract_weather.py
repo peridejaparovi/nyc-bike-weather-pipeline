@@ -6,7 +6,7 @@ import requests
 params = {"latitude": 40.72,
           "longitude": -74.04,
           "start_date": "2026-08-31",
-          "end_date": "2026-09-30",
+          "end_date": "2026-10-31",
           "hourly": "temperature_2m,precipitation,snowfall,wind_speed_10m",
           "timezone": "America/New_York"}
 response = requests.get(
