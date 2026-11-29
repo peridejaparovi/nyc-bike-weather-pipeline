@@ -3,18 +3,32 @@ from pathlib import Path
 
 import requests
 
-url = "https://s3.amazonaws.com/tripdata/JC-202609-citibike-tripdata.csv.zip"
-response = requests.get(url, timeout=60)
-response.raise_for_status()
+months = ["202609", "202610"]
 
 output_folder = Path("data/raw/rides")
 output_folder.mkdir(parents=True, exist_ok=True)
-zip_path = output_folder / "JC-202609.zip"
 
-with open(zip_path, "wb") as file:
-    file.write(response.content)
+for month in months:
+    zip_path = output_folder / f"JC-{month}.zip"
+    if zip_path.exists():
+        print(f"{month}: already downloaded")
+        continue
 
-with zipfile.ZipFile(zip_path) as zip_file:
-    zip_file.extractall(output_folder)
+    for ending in [".csv.zip", ".zip"]:
+        url = f"https://s3.amazonaws.com/tripdata/JC-{month}-citibike-tripdata{ending}"
+        response = requests.get(url, timeout=60)
+        if response.status_code == 200:
+            break
+    response.raise_for_status()
 
-print("Done")
+    with open(zip_path, "wb") as file:
+        file.write(response.content)
+
+    with zipfile.ZipFile(zip_path) as zip_file:
+        csv_names = [
+            name for name in zip_file.namelist()
+            if name.endswith(".csv") and not name.startswith("__MACOSX")
+        ]
+        zip_file.extractall(output_folder, members=csv_names)
+
+    print(f"{month}: downloaded {len(csv_names)} CSV file(s)")

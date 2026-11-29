@@ -1,12 +1,26 @@
+from pathlib import Path
+
 import duckdb
 
 con = duckdb.connect("data/bike.duckdb")
-
 con.sql("CREATE SCHEMA IF NOT EXISTS raw")
-con.sql("""
-    CREATE OR REPLACE TABLE raw.rides AS
-    SELECT * FROM read_csv('data/raw/rides/*.csv')
-""")
+
+csv_types = "{'ride_id': 'VARCHAR', 'start_station_id': 'VARCHAR', 'end_station_id': 'VARCHAR'}"
+
+for csv_path in sorted(Path("data/raw/rides").glob("*.csv")):
+    con.sql(f"""
+        CREATE TABLE IF NOT EXISTS raw.rides AS
+        SELECT * FROM read_csv('{csv_path}', types={csv_types}) LIMIT 0
+    """)
+    before = con.sql("SELECT count(*) FROM raw.rides").fetchall()[0][0]
+    con.sql(f"""
+        INSERT INTO raw.rides BY NAME
+        SELECT * FROM read_csv('{csv_path}', types={csv_types})
+        WHERE ride_id NOT IN (SELECT ride_id FROM raw.rides)
+    """)
+    after = con.sql("SELECT count(*) FROM raw.rides").fetchall()[0][0]
+    print(f"{csv_path.name}: added {after - before} rides")
+
 con.sql("SELECT count(*) AS rides FROM raw.rides").show()
 
 con.sql("""
