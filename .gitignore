@@ -3,3 +3,4 @@ data/
 *.duckdb
 .DS_Store
 logs/
+__pycache__/
