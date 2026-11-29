@@ -9,7 +9,7 @@ SELECT rides.ride_id,
        weather.precipitation,
        weather.snowfall,
        weather.wind_speed_10m,
-       date_diff('second', rides.started_at, rides.ended_at)/60.0 AS duration_minutes
+       {{ minutes_between('rides.started_at', 'rides.ended_at') }} AS duration_minutes
 FROM {{ ref('stg_rides') }} AS rides
 LEFT JOIN {{ ref('stg_weather') }} AS weather
-ON date_trunc('hour', rides.started_at) = weather.weather_hour
+ ON date_trunc('hour', rides.started_at) = weather.weather_hour
