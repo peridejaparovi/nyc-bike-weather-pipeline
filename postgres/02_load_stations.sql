@@ -1,0 +1,1 @@
+\copy bike.stations (station_id, station_name, latitude, longitude) FROM 'data/stations.csv' WITH (FORMAT csv, HEADER true)
