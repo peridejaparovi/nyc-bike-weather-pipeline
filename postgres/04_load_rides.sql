@@ -1,0 +1,1 @@
+\copy bike.rides (ride_id, rideable_type, rider_type, started_at, ended_at, start_station_id, end_station_id) FROM 'data/rides.csv' WITH (FORMAT csv, HEADER true)
