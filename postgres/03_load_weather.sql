@@ -1,0 +1,1 @@
+\copy bike.weather_hours (weather_hour, temperature_c, precipitation_mm, snowfall_cm, wind_speed_kmh) FROM 'data/weather.csv' WITH (FORMAT csv, HEADER true)
